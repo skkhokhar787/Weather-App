@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyCast - Weather Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <div class="relative w-full max-w-5xl bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-3">
+        
+        <div id="loaderOverlay" class="absolute inset-0 bg-slate-950/40 backdrop-blur-md z-50 flex flex-col items-center justify-center space-y-2 opacity-0 pointer-events-none transition-opacity duration-300">
+            <div class="w-32 h-32">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full">
+                    <circle fill="none" stroke-opacity="1" stroke="#FF156D" stroke-width=".5" cx="100" cy="100" r="0">
+                        <animate attributeName="r" calcMode="spline" dur="2" values="1;80" keyTimes="0;1" keySplines="0 .2 .5 1" repeatCount="indefinite"></animate>
+                        <animate attributeName="stroke-width" calcMode="spline" dur="2" values="0;25" keyTimes="0;1" keySplines="0 .2 .5 1" repeatCount="indefinite"></animate>
+                        <animate attributeName="stroke-opacity" calcMode="spline" dur="2" values="1;0" keyTimes="0;1" keySplines="0 .2 .5 1" repeatCount="indefinite"></animate>
+                    </circle>
+                </svg>
+            </div>
+            <p id="loaderText" class="text-xs font-semibold uppercase tracking-widest text-pink-500 animate-pulse">Locating Position...</p>
+        </div>
+        <div class="p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10 bg-white/5">
+            <form id="searchForm" class="relative mb-8">
+                <input id="cityInput" type="text" placeholder="Search city..." class="w-full bg-white/10 border border-white/10 rounded-full py-2.5 pl-5 pr-12 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all">
+                <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 rounded-full transition-colors">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                </button>
+            </form> 
+
+            <div class="text-center lg:text-left my-auto py-6">
+                <div class="flex items-center justify-center lg:justify-start space-x-2 text-indigo-400 font-medium mb-2 tracking-wide uppercase text-sm">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span id="locationName">--</span>
+                </div>
+                <h1 id="mainTemp" class="text-7xl sm:text-8xl font-light tracking-tighter mb-4">--°C</h1>
+                <div class="flex items-center justify-center lg:justify-start space-x-3 mb-6">
+                    <div class="w-12 h-12 flex items-center justify-center bg-white/5 rounded-xl overflow-hidden">
+                        <img id="weatherIcon" src="" alt="weather icon" class="w-full h-full object-contain hidden" />
+                    </div>
+                    <div class="text-left">
+                        <p id="weatherDesc" class="text-lg font-semibold leading-none capitalize">--</p>
+                        <p id="feelsLike" class="text-xs text-slate-400 mt-1">Feels like --</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-4 flex justify-between items-center text-xs text-slate-400">
+                <p id="currentDate" class="font-medium text-slate-300">--</p>
+                <p id="currentTime">--</p>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 p-6 sm:p-8 flex flex-col justify-center space-y-8">
+            <div>
+                <h3 class="text-sm font-semibold tracking-wider uppercase text-slate-400 mb-4">Today's Highlights</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    
+                    <div class="bg-white/5 border border-white/5 rounded-2xl p-4 flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+                            <i class="fa-solid fa-wind text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Wind Speed</p>
+                            <p id="windSpeed" class="text-base font-semibold mt-0.5">--</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 border border-white/5 rounded-2xl p-4 flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center text-teal-400">
+                            <i class="fa-solid fa-droplet text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Humidity</p>
+                            <p id="humidity" class="text-base font-semibold mt-0.5">--</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 border border-white/5 rounded-2xl p-4 flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400">
+                            <i class="fa-solid fa-eye text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Visibility</p>
+                            <p id="visibility" class="text-base font-semibold mt-0.5">--</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 border border-white/5 rounded-2xl p-4 flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-400">
+                            <i class="fa-solid fa-gauge text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Pressure</p>
+                            <p id="pressure" class="text-base font-semibold mt-0.5">--</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 border border-white/5 rounded-2xl p-4 flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+                            <i class="fa-solid fa-cloud text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Cloudiness</p>
+                            <p id="clouds" class="text-base font-semibold mt-0.5">--</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
